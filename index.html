@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12A5-K38 | CHERISH MOMENTS</title>
+    <style>
+        /* Sử dụng font hệ thống cao cấp để không phụ thuộc internet */
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: none; }
+        
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            perspective: 1500px;
+        }
+
+        /* --- NỀN VŨ TRỤ --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0; left: 0; z-index: -1;
+        }
+
+        /* --- HAI BÊN THIỆP (Lấp đầy khoảng trống) --- */
+        .side-decoration {
+            position: fixed;
+            top: 0;
+            width: 20%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.5;
+        }
+        .left-side { left: 0; background: linear-gradient(to right, rgba(99, 102, 241, 0.2), transparent); }
+        .right-side { right: 0; background: linear-gradient(to left, rgba(244, 114, 182, 0.2), transparent); }
+
+        /* --- THẺ THIỆP --- */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            padding: 3px;
+            border-radius: 40px;
+            background: linear-gradient(45deg, #6366f1, #f472b6, #fbbf24, #6366f1);
+            background-size: 400% 400%;
+            animation: gradient-border 3s linear infinite;
+            box-shadow: 0 0 50px rgba(99, 102, 241, 0.5);
+        }
+
+        @keyframes gradient-border {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card {
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 50px 40px;
+            border-radius: 38px;
+            width: 380px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-top { color: #fbbf24; letter-spacing: 5px; font-size: 0.7rem; font-weight: bold; }
+        .header-sub { color: #818cf8; letter-spacing: 2px; font-size: 0.85rem; margin-top: 5px; }
+
+        h1 { font-size: 3rem; font-weight: 900; margin: 20px 0; line-height: 0.9; }
+        h1 span { 
+            color: #fff;
+            text-shadow: 0 0 20px rgba(129, 140, 248, 0.8);
+            background: linear-gradient(to bottom, #fff, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .details {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border-left: 4px solid #fbbf24;
+        }
+
+        .btn {
+            display: block;
+            background: #fff;
+            color: #000;
+            padding: 18px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 900;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn:hover { transform: scale(1.05); background: #fbbf24; }
+
+        /* --- HIỆU ỨNG CHUỘT CUSTOM --- */
+        #cursor {
+            width: 20px; height: 20px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        .sparkle {
+            position: fixed;
+            width: 4px; height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+    <div id="cursor"></div>
+
+    <div class="side-decoration left-side"></div>
+    <div class="side-decoration right-side"></div>
+
+    <div class="card-container" id="card-wrapper">
+        <div class="card">
+            <div class="header-top">SPECIAL INVITATION</div>
+            <div class="header-sub">YEARBOOK 2026 of 12A5-K38</div>
+            
+            <h1>CHERISH<br><span>MOMENTS</span></h1>
+            
+            <p style="font-style: italic; opacity: 0.6; margin-bottom: 20px;">From Dao Tuan Thanh</p>
+
+            <div class="details">
+                <div style="font-size: 1.3rem; font-weight: bold;">12 . 04 . 2026</div>
+                <div style="color: #fbbf24; margin: 5px 0;">10:00 AM</div>
+                <div style="font-size: 0.8rem; opacity: 0.7;">NGUYEN DU HIGH SCHOOL</div>
+            </div>
+
+            <a href="#" class="btn" onclick="alert('See you there! ✨')">RESERVE A SEAT</a>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        const cursor = document.getElementById('cursor');
+        const wrapper = document.getElementById('card-wrapper');
+
+        let stars = [];
+        const numStars = 150;
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = [];
+            for(let i=0; i<numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 0.5
+                });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fff';
+            stars.forEach(s => {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+                ctx.fill();
+                s.y += s.speed;
+                if(s.y > canvas.height) s.y = 0;
+            });
+            requestAnimationFrame(draw);
+        }
+
+        // Theo dõi chuột
+        document.addEventListener('mousemove', (e) => {
+            // Di chuyển cursor custom
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+
+            // Hiệu ứng 3D thiệp
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            wrapper.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
+
+            // Tạo vệt lấp lánh
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = e.clientX + 'px';
+            sparkle.style.top = e.clientY + 'px';
+            sparkle.style.background = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            document.body.appendChild(sparkle);
+            
+            const anim = sparkle.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                { transform: `translate(${(Math.random()-0.5)*50}px, 50px) scale(0)`, opacity: 0 }
+            ], 1000);
+            anim.onfinish = () => sparkle.remove();
+        });
+
+        // Click nổ hạt
+        document.addEventListener('mousedown', () => {
+            cursor.style.transform = 'scale(0.8)';
+        });
+        document.addEventListener('mouseup', () => {
+            cursor.style.transform = 'scale(1.5)';
+            setTimeout(() => cursor.style.transform = 'scale(1)', 100);
+        });
+
+        window.addEventListener('resize', init);
+        init();
+        draw();
+    </script>
+</body>
+</html>
